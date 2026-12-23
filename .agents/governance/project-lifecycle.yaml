@@ -1,0 +1,38 @@
+# Project Lifecycle Master Map – Object Scraper Dashboard
+version: "1.0"
+updated_at: "2026-12-23"
+owner: "R01"
+
+lifecycle_stages:
+  - {id: P00, name: "Repository Discovery", workflow_id: WF-DEV, gate_id: QG-00, lead_role: R01}
+  - {id: P01, name: "Requirements Engineering", workflow_id: WF-DEV, gate_id: QG-01, lead_role: R03}
+  - {id: P02, name: "System Analysis & Architecture", workflow_id: WF-DEV, gate_id: QG-02, lead_role: R04}
+  - {id: P03, name: "Detailed Design & Planning", workflow_id: WF-DEV, gate_id: QG-03, lead_role: R05}
+  - {id: P04, name: "Implementation", workflow_id: WF-DEV, gate_id: QG-04, lead_role: R06}
+  - {id: P05, name: "Integration", workflow_id: WF-DEV, gate_id: QG-05, lead_role: R06}
+  - {id: P06, name: "Verification & Testing", workflow_id: WF-TEST, gate_id: QG-06, lead_role: R08}
+  - {id: P07, name: "Acceptance & Release", workflow_id: WF-ACC, gate_id: QG-07, lead_role: R11}
+
+cross_cutting_workflows:
+  - WF-DOC
+  - WF-PM
+  - WF-REL
+
+task_statuses:
+  - BACKLOG
+  - READY
+  - IN_PROGRESS
+  - IN_REVIEW
+  - BLOCKED
+  - TESTING
+  - ACCEPTANCE
+  - COMPLETED
+  - CANCELLED
+
+acceptance_statuses:
+  - NOT_STARTED
+  - IN_REVIEW
+  - ACCEPTED
+  - REJECTED
+  - BLOCKED
+  - WAIVED

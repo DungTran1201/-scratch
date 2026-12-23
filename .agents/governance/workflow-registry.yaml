@@ -1,0 +1,41 @@
+# Workflow Registry – Object Scraper Dashboard
+version: "1.0"
+updated_at: "2026-12-23"
+owner: "R01"
+
+workflows:
+  - id: WF-DEV
+    name: "Development Lifecycle"
+    file: ".agents/workflows/development-lifecycle.yaml"
+    owner_role: R01
+    purpose: "Điều phối vòng đời phát triển P00–P07."
+
+  - id: WF-DOC
+    name: "Documentation & Diagram Lifecycle"
+    file: ".agents/workflows/documentation-lifecycle.yaml"
+    owner_role: R10
+    purpose: "Quản lý soạn thảo, review, kiểm tra link/Mermaid và đồng bộ tài liệu."
+
+  - id: WF-TEST
+    name: "Testing Lifecycle"
+    file: ".agents/workflows/testing-lifecycle.yaml"
+    owner_role: R08
+    purpose: "Điều phối kiểm thử độc lập 7 cấp độ từ Requirement Analysis đến Quality Gate."
+
+  - id: WF-ACC
+    name: "Acceptance Lifecycle"
+    file: ".agents/workflows/acceptance-lifecycle.yaml"
+    owner_role: R11
+    purpose: "Điều phối nghiệm thu evidence-based 4 cấp độ trình R02 phê duyệt cuối."
+
+  - id: WF-PM
+    name: "Project Management & Change Lifecycle"
+    file: ".agents/workflows/project-management-lifecycle.yaml"
+    owner_role: R01
+    purpose: "Quản lý Task transitions, Risk/Issue tracking và Change Request."
+
+  - id: WF-REL
+    name: "Release Lifecycle"
+    file: ".agents/workflows/release-lifecycle.yaml"
+    owner_role: R01
+    purpose: "Kiểm tra điều kiện phát hành, CHANGELOG, phê duyệt R02 và bàn giao vận hành."

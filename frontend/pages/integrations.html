@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Google Sheets Integration — Object Scraper</title>
+    <link rel="stylesheet" href="/css/main.css" />
+    <link rel="stylesheet" href="/css/layout.css" />
+    <link rel="stylesheet" href="/css/components.css" />
+    <link rel="stylesheet" href="/css/pages/dashboard.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside id="sidebar-host"></aside>
+      <div class="main-area">
+        <header id="header-host"></header>
+        <main class="content">
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">Google Sheets Configuration (Optional)</h2>
+              <span id="sheets-status-badge"></span>
+            </div>
+            <p class="muted" style="margin-top:0;">
+              Google Sheets synchronization is fully independent from scraping and SQLite storage. Core MVP features work without credentials.
+              Values are written with RAW mode to prevent spreadsheet formula injection.
+            </p>
+            <form id="sheets-config-form">
+              <div class="grid-3">
+                <div class="form-group">
+                  <label class="form-label" for="spreadsheet-id">Spreadsheet ID</label>
+                  <input id="spreadsheet-id" class="input" type="text" placeholder="1BxiMVs0XRA5nFMd..." />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="worksheet-name">Worksheet Name</label>
+                  <input id="worksheet-name" class="input" type="text" value="Products" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="credentials-path">Service Account JSON Path (local only)</label>
+                  <input id="credentials-path" class="input" type="text" placeholder="C:\secrets\service-account.json" />
+                </div>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary" type="submit">Save Configuration</button>
+                <button class="btn" id="test-sheets-btn" type="button">Test Connection</button>
+                <button class="btn" id="sync-sheets-btn" type="button">Sync Now</button>
+                <button class="btn btn-danger" id="force-sync-btn" type="button">Force Full Resync</button>
+              </div>
+            </form>
+            <div id="sheets-feedback-slot" style="margin-top:12px;"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">Sync History</h2>
+              <button class="btn btn-sm" id="refresh-history-btn" type="button">Refresh</button>
+            </div>
+            <div id="sheets-history-slot" class="empty-state">Loading sync history...</div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <script type="module" src="/js/pages/integrations.js"></script>
+  </body>
+</html>

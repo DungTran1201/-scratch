@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>System Logs — Object Scraper</title>
+    <link rel="stylesheet" href="/css/main.css" />
+    <link rel="stylesheet" href="/css/layout.css" />
+    <link rel="stylesheet" href="/css/components.css" />
+    <link rel="stylesheet" href="/css/pages/dashboard.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside id="sidebar-host"></aside>
+      <div class="main-area">
+        <header id="header-host"></header>
+        <main class="content">
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">Filter Logs</h2>
+              <button class="btn btn-sm" id="refresh-logs-btn" type="button">Refresh</button>
+            </div>
+            <form id="logs-filter-form" class="btn-row">
+              <select id="level-select" class="select" style="width:160px;">
+                <option value="ALL">All Levels</option>
+                <option value="INFO">INFO</option>
+                <option value="WARNING">WARNING</option>
+                <option value="ERROR">ERROR</option>
+              </select>
+              <input id="job-id-input" class="input" type="number" min="1" placeholder="Job ID (optional)" style="width:180px;" />
+              <input id="limit-input" class="input" type="number" min="10" max="500" value="150" style="width:130px;" />
+              <button class="btn btn-primary" type="submit">Apply Filter</button>
+            </form>
+          </section>
+
+          <section class="card">
+            <h2 class="card-title" style="margin-bottom:12px;">Redacted Application & Job Logs</h2>
+            <div id="logs-table-slot" class="empty-state">Loading logs...</div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <script type="module" src="/js/pages/logs.js"></script>
+  </body>
+</html>

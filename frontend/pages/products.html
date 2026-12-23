@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Product Catalog — Object Scraper</title>
+    <link rel="stylesheet" href="/css/main.css" />
+    <link rel="stylesheet" href="/css/layout.css" />
+    <link rel="stylesheet" href="/css/components.css" />
+    <link rel="stylesheet" href="/css/pages/dashboard.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside id="sidebar-host"></aside>
+      <div class="main-area">
+        <header id="header-host"></header>
+        <main class="content">
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">Filter & Export</h2>
+              <div class="btn-row">
+                <a class="btn btn-sm" id="export-csv-link" href="/api/v1/exports/products/csv">Export CSV</a>
+                <a class="btn btn-sm btn-primary" id="export-xlsx-link" href="/api/v1/exports/products/xlsx">Export XLSX</a>
+                <a class="btn btn-sm" id="export-images-link" href="/api/v1/exports/images/csv">Images CSV</a>
+              </div>
+            </div>
+            <form id="filter-form" class="filter-bar">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="search-input">Search</label>
+                <input id="search-input" class="input" type="text" placeholder="Name, material, URL..." />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="category-select">Category</label>
+                <select id="category-select" class="select">
+                  <option value="All">All</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="status-select">Status</label>
+                <select id="status-select" class="select">
+                  <option value="All">All</option>
+                  <option value="COMPLETE">COMPLETE</option>
+                  <option value="PARTIAL">PARTIAL</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="sort-select">Sort By</label>
+                <select id="sort-select" class="select">
+                  <option value="updated_at">Last Updated</option>
+                  <option value="product_name">Product Name</option>
+                  <option value="category">Category</option>
+                  <option value="material">Material</option>
+                </select>
+              </div>
+              <button class="btn btn-primary" type="submit">Apply</button>
+            </form>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">Products <span class="muted" id="product-count-label"></span></h2>
+              <div class="btn-row">
+                <button class="btn btn-sm" id="prev-page-btn" type="button">Previous</button>
+                <span class="muted" id="page-indicator">Page 1</span>
+                <button class="btn btn-sm" id="next-page-btn" type="button">Next</button>
+              </div>
+            </div>
+            <div id="products-table-slot" class="empty-state">Loading products...</div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <script type="module" src="/js/pages/products.js"></script>
+  </body>
+</html>

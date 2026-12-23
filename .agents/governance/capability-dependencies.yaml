@@ -1,0 +1,122 @@
+# Capability Dependencies DAG – Object Scraper Dashboard
+version: "2.0"
+updated_at: "2026-12-23"
+owner: "R04"
+
+build_waves:
+  - {wave: 1, name: "Foundation", modules: [configuration_management]}
+  - {wave: 2, name: "Observability & Pure Logic", modules: [logging_monitoring, html_extraction, data_processing]}
+  - {wave: 3, name: "I/O Adapters", modules: [sqlite_persistence, browser_automation]}
+  - {wave: 4, name: "Application & Worker Orchestration", modules: [product_catalog, scraping_manager]}
+  - {wave: 5, name: "Export & External Sync", modules: [csv_xlsx_export, google_sheets_sync]}
+  - {wave: 6, name: "Presentation", modules: [dashboard]}
+
+modules:
+  configuration_management:
+    display_name: "Configuration Management"
+    layer: "config"
+    package_path: "src/object_scraper/config/"
+    depends_on: []
+    primary_skills: [python-development, security-review]
+    implementation_phase: P04
+
+  logging_monitoring:
+    display_name: "Logging and Monitoring"
+    layer: "monitoring"
+    package_path: "src/object_scraper/monitoring/"
+    depends_on: [configuration_management]
+    primary_skills: [python-development, security-review]
+    implementation_phase: P04
+
+  sqlite_persistence:
+    display_name: "SQLite Persistence"
+    layer: "infrastructure"
+    package_path: "src/object_scraper/infrastructure/"
+    depends_on: [configuration_management, logging_monitoring]
+    primary_skills: [database-management, security-review]
+    implementation_phase: P04
+
+  browser_automation:
+    display_name: "Browser Automation"
+    layer: "infrastructure"
+    package_path: "src/object_scraper/infrastructure/"
+    depends_on: [configuration_management, logging_monitoring]
+    primary_skills: [web-scraping, security-review]
+    implementation_phase: P04
+
+  html_extraction:
+    display_name: "HTML Extraction"
+    layer: "infrastructure"
+    package_path: "src/object_scraper/infrastructure/"
+    depends_on: []
+    primary_skills: [web-scraping]
+    implementation_phase: P04
+
+  data_processing:
+    display_name: "Data Processing"
+    layer: "domain"
+    package_path: "src/object_scraper/domain/"
+    depends_on: []
+    primary_skills: [web-scraping, python-development]
+    implementation_phase: P04
+
+  scraping_manager:
+    display_name: "Scraping Manager"
+    layer: "workers"
+    package_path: "src/object_scraper/workers/"
+    depends_on:
+      - configuration_management
+      - logging_monitoring
+      - browser_automation
+      - html_extraction
+      - data_processing
+      - sqlite_persistence
+    primary_skills: [web-scraping, database-management, python-development]
+    implementation_phase: P05
+
+  product_catalog:
+    display_name: "Product Catalog"
+    layer: "application"
+    package_path: "src/object_scraper/application/"
+    depends_on: [data_processing, sqlite_persistence]
+    primary_skills: [database-management, python-development]
+    implementation_phase: P05
+
+  csv_xlsx_export:
+    display_name: "CSV/XLSX Export"
+    layer: "infrastructure"
+    package_path: "src/object_scraper/infrastructure/"
+    depends_on: [configuration_management, logging_monitoring, product_catalog]
+    primary_skills: [data-export, security-review]
+    implementation_phase: P05
+
+  google_sheets_sync:
+    display_name: "Google Sheets Synchronization"
+    layer: "infrastructure"
+    package_path: "src/object_scraper/infrastructure/"
+    depends_on: [configuration_management, logging_monitoring, product_catalog, sqlite_persistence]
+    primary_skills: [google-sheets-integration, security-review]
+    implementation_phase: P05
+
+  dashboard:
+    display_name: "Dashboard (HTML5/CSS3/Vanilla JS + FastAPI)"
+    layer: "presentation_and_api"
+    package_path: "frontend/ + src/object_scraper/api/"
+    depends_on:
+      - configuration_management
+      - logging_monitoring
+      - scraping_manager
+      - product_catalog
+      - csv_xlsx_export
+      - google_sheets_sync
+    primary_skills: [fastapi-backend, frontend-html, testing-quality]
+    implementation_phase: P05
+
+boundary_rules:
+  - "frontend/ chỉ giao tiếp Backend qua REST /api/v1 và WebSocket /ws/events (zero SQL/Playwright/Sheets)."
+  - "src/object_scraper/api/ và main.py không được import sqlite3, playwright, sqlalchemy, gspread hoặc bs4."
+  - "domain không được thực hiện network hoặc disk I/O."
+  - "html_extraction là pure parser trên (html, base_url), zero network call."
+  - "Toàn bộ persistence SQLAlchemy/SQLite chỉ nằm trong infrastructure/database/."
+  - "csv_xlsx_export và google_sheets_sync không được import fastapi."
+  - "workers chạy playwright.sync_api ngoài FastAPI event loop."

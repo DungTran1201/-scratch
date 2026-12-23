@@ -1,0 +1,15 @@
+{
+  "recommendations": [
+    "ms-python.python",
+    "ms-python.vscode-pylance",
+    "ms-python.debugpy",
+    "charliermarsh.ruff",
+    "ms-python.mypy-type-checker",
+    "redhat.vscode-yaml",
+    "tamasfe.even-better-toml",
+    "bierner.markdown-mermaid",
+    "mechatroner.rainbow-csv",
+    "qwtel.sqlite-viewer",
+    "ms-vscode.powershell"
+  ]
+}

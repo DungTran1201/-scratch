@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Scraping Manager — Object Scraper</title>
+    <link rel="stylesheet" href="/css/main.css" />
+    <link rel="stylesheet" href="/css/layout.css" />
+    <link rel="stylesheet" href="/css/components.css" />
+    <link rel="stylesheet" href="/css/pages/dashboard.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside id="sidebar-host"></aside>
+      <div class="main-area">
+        <header id="header-host"></header>
+        <main class="content">
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">Create Scraping Job</h2>
+              <a class="btn btn-sm" href="/api/v1/exports/jobs/csv">Export Jobs CSV</a>
+            </div>
+            <form id="create-job-form">
+              <div class="form-group">
+                <label class="form-label" for="urls-textarea">Product URLs (one HTTP/HTTPS URL per line, SSRF-protected)</label>
+                <textarea id="urls-textarea" class="textarea" placeholder="https://example.com/product/chair-1&#10;https://example.com/product/lamp-2"></textarea>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary" type="submit" id="start-job-btn">Start Scraping Job</button>
+                <span class="muted">Pause/Resume is intentionally omitted until safe worker checkpointing is implemented.</span>
+              </div>
+            </form>
+            <div id="create-job-error" style="margin-top:10px;"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">Scraping Jobs</h2>
+              <button class="btn btn-sm" id="refresh-jobs-btn" type="button">Refresh</button>
+            </div>
+            <div id="jobs-table-slot" class="empty-state">Loading scraping jobs...</div>
+          </section>
+
+          <section class="card" id="job-detail-card" hidden>
+            <div class="card-header">
+              <h2 class="card-title" id="job-detail-title">Job Details</h2>
+              <div class="btn-row" id="job-detail-actions"></div>
+            </div>
+            <div id="job-progress-slot" style="margin-bottom:14px;"></div>
+            <h3 class="card-title" style="margin-bottom:8px;">Job Items (Initial URL → Final URL)</h3>
+            <div id="job-items-slot" style="margin-bottom:16px;"></div>
+            <h3 class="card-title" style="margin-bottom:8px;">Job Logs</h3>
+            <div id="job-logs-slot"></div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <script type="module" src="/js/pages/scraping.js"></script>
+  </body>
+</html>

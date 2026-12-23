@@ -1,0 +1,52 @@
+# Acceptance Lifecycle – Object Scraper Dashboard
+workflow_id: "WF-ACC"
+version: "1.0"
+owner_role: "R11"
+updated_at: "2026-12-23"
+
+acceptance_levels:
+  - MODULE
+  - INTEGRATION
+  - SYSTEM
+  - RELEASE
+
+allowed_outcomes:
+  - NOT_STARTED
+  - IN_REVIEW
+  - ACCEPTED
+  - REJECTED
+  - BLOCKED
+  - WAIVED
+
+stages:
+  - id: ACC-01
+    name: "Acceptance Planning"
+    responsible_roles: [R11, R03]
+    entry_criteria: ["SRS/AC đã định nghĩa."]
+    exit_criteria: ["ACCEPTANCE_PLAN.md và ACCEPTANCE_CHECKLIST.md sẵn sàng theo 4 cấp."]
+    quality_gate: "Mỗi AC có phương pháp xác minh hợp lệ."
+    failure_handling: "Trả lại R03 bổ sung AC đo lường được."
+
+  - id: ACC-02
+    name: "Evidence Verification"
+    responsible_roles: [R11]
+    entry_criteria: ["QG-06 pass; có Test Report (R08), Security Review (R09), implementation summary (R06)."]
+    exit_criteria: ["Đối chiếu 100% AC trong RTM với bằng chứng kiểm chứng được."]
+    quality_gate: "Không chấp nhận tuyên bố thiếu bằng chứng."
+    failure_handling: "Đánh dấu BLOCKED hoặc REJECTED cho từng AC thiếu/lệch bằng chứng."
+
+  - id: ACC-03
+    name: "Acceptance Report & Recommendation"
+    responsible_roles: [R11]
+    entry_criteria: ["ACC-02 hoàn tất."]
+    exit_criteria: ["Acceptance Report nêu rõ gaps, limitations, kết luận khuyến nghị (không tự duyệt cuối)."]
+    quality_gate: "Tách biệt rõ khuyến nghị R11 vs phê duyệt R02."
+    failure_handling: "Bổ sung minh bạch các giới hạn chưa xử lý."
+
+  - id: ACC-04
+    name: "Final Business Approval (R02)"
+    responsible_roles: [R02]
+    entry_criteria: ["ACC-03 hoàn tất."]
+    exit_criteria: ["Người dùng (R02) ghi quyết định APPROVED / REJECTED / WAIVED vào DECISION_LOG.md."]
+    quality_gate: "QG-07"
+    failure_handling: "Nếu REJECTED, mở task khắc phục và quay lại phase tương ứng; AI Agent không tự đặt APPROVED."

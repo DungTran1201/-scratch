@@ -1,0 +1,191 @@
+# Artifact Matrix – Object Scraper Dashboard
+version: "2.0"
+updated_at: "2026-12-23"
+owner: "R01"
+
+change_tiers:
+  - DOC_ONLY        # Chỉ chỉnh tài liệu / chính tả
+  - BUG_FIX         # Sửa lỗi nhỏ không đổi yêu cầu/kiến trúc
+  - MINOR_FEATURE   # Tính năng nhỏ trong biên module hiện hữu
+  - MAJOR_FEATURE   # Tính năng mới hoặc đổi schema / interface / kiến trúc / bảo mật
+
+artifacts:
+  - id: repository_discovery
+    title: "Repository Discovery Report"
+    path: "docs/00-project-foundation/REPOSITORY_DISCOVERY.md"
+    phase: P00
+    owner_role: R01
+    producer_skill: project-discovery
+    requirement_by_tier: {DOC_ONLY: conditional, BUG_FIX: optional, MINOR_FEATURE: conditional, MAJOR_FEATURE: required}
+    consumers: [P01, P02, P03]
+
+  - id: project_structure
+    title: "Project Structure Specification"
+    path: "docs/00-project-foundation/PROJECT_STRUCTURE.md"
+    phase: P01
+    owner_role: R04
+    producer_skill: architecture-design
+    requirement_by_tier: {DOC_ONLY: optional, BUG_FIX: optional, MINOR_FEATURE: conditional, MAJOR_FEATURE: required}
+    consumers: [P02, P04, P07]
+
+  - id: srs
+    title: "Software Requirements Specification (SRS)"
+    path: "docs/01-requirements/SRS.md"
+    phase: P01
+    owner_role: R03
+    producer_skill: requirements-engineering
+    requirement_by_tier: {DOC_ONLY: optional, BUG_FIX: optional, MINOR_FEATURE: conditional, MAJOR_FEATURE: required}
+    consumers: [P02, P03, P06, P07]
+
+  - id: use_cases
+    title: "Use Case Specifications"
+    path: "docs/01-requirements/USE_CASES.md"
+    phase: P01
+    owner_role: R03
+    producer_skill: requirements-engineering
+    requirement_by_tier: {DOC_ONLY: optional, BUG_FIX: optional, MINOR_FEATURE: conditional, MAJOR_FEATURE: required}
+    consumers: [P02, P03, P06, P07]
+
+  - id: user_stories
+    title: "User Stories"
+    path: "docs/01-requirements/USER_STORIES.md"
+    phase: P01
+    owner_role: R03
+    producer_skill: requirements-engineering
+    requirement_by_tier: {DOC_ONLY: optional, BUG_FIX: optional, MINOR_FEATURE: required, MAJOR_FEATURE: required}
+    consumers: [P03, P07]
+
+  - id: business_and_data_analysis
+    title: "Business Process & Data Flow Analysis"
+    path: "docs/02-analysis/BUSINESS_AND_DATA_ANALYSIS.md"
+    phase: P02
+    owner_role: R03
+    producer_skill: requirements-engineering
+    requirement_by_tier: {DOC_ONLY: optional, BUG_FIX: optional, MINOR_FEATURE: conditional, MAJOR_FEATURE: required}
+    consumers: [P02, P03]
+
+  - id: architecture_design
+    title: "Software Architecture Document (SAD)"
+    path: "docs/03-architecture/SAD.md"
+    phase: P02
+    owner_role: R04
+    producer_skill: architecture-design
+    requirement_by_tier: {DOC_ONLY: optional, BUG_FIX: optional, MINOR_FEATURE: conditional, MAJOR_FEATURE: required}
+    consumers: [P03, P04, P05, P07]
+
+  - id: database_design
+    title: "Database Design & Data Dictionary"
+    path: "docs/03-architecture/DATABASE_DESIGN.md"
+    phase: P02
+    owner_role: R07
+    producer_skill: database-management
+    requirement_by_tier: {DOC_ONLY: optional, BUG_FIX: optional, MINOR_FEATURE: conditional, MAJOR_FEATURE: required}
+    consumers: [P04, P05, P06, P07]
+
+  - id: adrs
+    title: "Architecture Decision Records"
+    path: "docs/03-architecture/adrs/README.md"
+    phase: P02
+    owner_role: R04
+    producer_skill: architecture-design
+    requirement_by_tier: {DOC_ONLY: optional, BUG_FIX: optional, MINOR_FEATURE: conditional, MAJOR_FEATURE: conditional}
+    consumers: [P03, P04, P07]
+
+  - id: ui_ux_design
+    title: "UI/UX & Detailed Design Baseline"
+    path: "docs/04-design/UI_UX_AND_DESIGN_BASELINE.md"
+    phase: P03
+    owner_role: R05
+    producer_skill: frontend-html
+    requirement_by_tier: {DOC_ONLY: optional, BUG_FIX: optional, MINOR_FEATURE: conditional, MAJOR_FEATURE: required}
+    consumers: [P04, P05, P06]
+
+  - id: diagrams_suite
+    title: "Mermaid Diagrams Suite"
+    path: "docs/diagrams/README.md"
+    phase: P02
+    owner_role: R04
+    producer_skill: diagram-engineering
+    requirement_by_tier: {DOC_ONLY: optional, BUG_FIX: optional, MINOR_FEATURE: conditional, MAJOR_FEATURE: required}
+    consumers: [P03, P04, P05, P07]
+
+  - id: test_strategy
+    title: "Test Strategy"
+    path: "docs/05-testing/TEST_STRATEGY.md"
+    phase: P03
+    owner_role: R08
+    producer_skill: testing-quality
+    requirement_by_tier: {DOC_ONLY: optional, BUG_FIX: optional, MINOR_FEATURE: optional, MAJOR_FEATURE: required}
+    consumers: [P06, P07]
+
+  - id: test_plan
+    title: "Test Plan"
+    path: "docs/05-testing/TEST_PLAN.md"
+    phase: P03
+    owner_role: R08
+    producer_skill: testing-quality
+    requirement_by_tier: {DOC_ONLY: optional, BUG_FIX: optional, MINOR_FEATURE: required, MAJOR_FEATURE: required}
+    consumers: [P06, P07]
+
+  - id: test_cases
+    title: "Test Cases Catalog"
+    path: "docs/05-testing/TEST_CASES.md"
+    phase: P06
+    owner_role: R08
+    producer_skill: testing-quality
+    requirement_by_tier: {DOC_ONLY: optional, BUG_FIX: required, MINOR_FEATURE: required, MAJOR_FEATURE: required}
+    consumers: [P06, P07]
+
+  - id: security_review
+    title: "Security Review Report"
+    path: "docs/05-testing/SECURITY_REVIEW.md"
+    phase: P06
+    owner_role: R09
+    producer_skill: security-review
+    requirement_by_tier: {DOC_ONLY: optional, BUG_FIX: conditional, MINOR_FEATURE: conditional, MAJOR_FEATURE: required}
+    consumers: [P07]
+
+  - id: acceptance_plan
+    title: "Acceptance Plan"
+    path: "docs/06-acceptance/ACCEPTANCE_PLAN.md"
+    phase: P03
+    owner_role: R11
+    producer_skill: requirements-engineering
+    requirement_by_tier: {DOC_ONLY: optional, BUG_FIX: optional, MINOR_FEATURE: optional, MAJOR_FEATURE: required}
+    consumers: [P07]
+
+  - id: acceptance_checklist
+    title: "Acceptance Checklist"
+    path: "docs/06-acceptance/ACCEPTANCE_CHECKLIST.md"
+    phase: P07
+    owner_role: R11
+    producer_skill: testing-quality
+    requirement_by_tier: {DOC_ONLY: optional, BUG_FIX: conditional, MINOR_FEATURE: required, MAJOR_FEATURE: required}
+    consumers: [P07]
+
+  - id: rtm
+    title: "Requirement Traceability Matrix"
+    path: "docs/06-acceptance/REQUIREMENT_TRACEABILITY_MATRIX.md"
+    phase: P01
+    owner_role: R03
+    producer_skill: requirements-engineering
+    requirement_by_tier: {DOC_ONLY: optional, BUG_FIX: conditional, MINOR_FEATURE: required, MAJOR_FEATURE: required}
+    consumers: [P02, P03, P06, P07]
+
+  - id: deployment_guide
+    title: "Deployment & Runbook Guide"
+    path: "docs/07-deployment/DEPLOYMENT_GUIDE.md"
+    phase: P07
+    owner_role: R10
+    producer_skill: technical-documentation
+    requirement_by_tier: {DOC_ONLY: optional, BUG_FIX: optional, MINOR_FEATURE: conditional, MAJOR_FEATURE: required}
+    consumers: [P07]
+
+  - id: pilot_report
+    title: "Framework Pilot Workflow Report"
+    path: "docs/08-project-management/FRAMEWORK_PILOT_REPORT.md"
+    phase: P07
+    owner_role: R01
+    producer_skill: project-management
+    requirement_by_tier: {DOC_ONLY: optional, BUG_FIX: optional, MINOR_FEATURE: optional, MAJOR_FEATURE: conditional}
+    consumers: [P07]

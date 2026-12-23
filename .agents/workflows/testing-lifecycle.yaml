@@ -1,0 +1,63 @@
+# Testing Lifecycle – Object Scraper Dashboard
+workflow_id: "WF-TEST"
+version: "1.0"
+owner_role: "R08"
+updated_at: "2026-12-23"
+
+testing_levels:
+  - STATIC_ANALYSIS
+  - UNIT
+  - INTEGRATION
+  - CONTRACT
+  - E2E
+  - REGRESSION
+  - SECURITY
+
+stages:
+  - id: TST-01
+    name: "Requirement Analysis & Test Strategy"
+    responsible_roles: [R08]
+    entry_criteria: ["SRS/Use Cases/AC đã có (QG-01)."]
+    exit_criteria: ["TEST_STRATEGY.md xác định 7 cấp độ và môi trường offline/controlled."]
+    quality_gate: "Ngưỡng coverage/perf ghi rõ PROPOSED hoặc APPROVED."
+    failure_handling: "Báo R03 làm rõ AC không thể kiểm thử."
+
+  - id: TST-02
+    name: "Test Planning & Test Case Design"
+    responsible_roles: [R08]
+    entry_criteria: ["TST-01 hoàn tất; SAD/DB/UI baseline sẵn sàng."]
+    exit_criteria: ["TEST_PLAN.md và TC-* đủ 11 trường bao phủ 14 nhóm kịch bản lõi."]
+    quality_gate: "Mỗi FR trọng yếu có tối thiểu 1 TC-*."
+    failure_handling: "Bổ sung TC-* cho khoảng trống phủ yêu cầu."
+
+  - id: TST-03
+    name: "Test Data & Fixtures Preparation"
+    responsible_roles: [R08, R07]
+    entry_criteria: ["TST-02 hoàn tất."]
+    exit_criteria: ["HTML fixtures đã sanitize, fake clients và seed data sẵn sàng (zero external deps cho unit tests)."]
+    quality_gate: "R09 xác nhận không có PII/secrets trong fixtures."
+    failure_handling: "Sanitize hoặc loại bỏ dữ liệu nhạy cảm ngay."
+
+  - id: TST-04
+    name: "Test Execution"
+    responsible_roles: [R08]
+    entry_criteria: ["QG-05 pass; .venv Python >=3.11 đã kích hoạt."]
+    exit_criteria: ["Đã chạy static analysis + python -m pytest (lưu kết quả thực tế cho từng TC-*)."]
+    quality_gate: "Bằng chứng log đầy đủ."
+    failure_handling: "Nếu môi trường lỗi, đánh dấu BLOCKED (không giả PASS) và mở issue môi trường."
+
+  - id: TST-05
+    name: "Defect Reporting, Fix, Re-test & Regression"
+    responsible_roles: [R08, R06]
+    entry_criteria: ["Có TC-* FAIL."]
+    exit_criteria: ["Mọi DEF-* CRITICAL/HIGH được R06 sửa, có regression test và R08 xác nhận CLOSED."]
+    quality_gate: "0 defect CRITICAL/HIGH mở."
+    failure_handling: "Giữ defect OPEN và lặp lại chu trình fix -> re-test."
+
+  - id: TST-06
+    name: "Test Reporting & QA Quality Gate"
+    responsible_roles: [R08]
+    entry_criteria: ["TST-04 và TST-05 hoàn tất."]
+    exit_criteria: ["Test Report lưu đầy đủ pass/fail/skip, coverage thực tế và kết luận GO/NO_GO cho QG-06."]
+    quality_gate: "QG-06"
+    failure_handling: "Chặn chuyển P07 (Acceptance) khi NO_GO."

@@ -1,0 +1,98 @@
+# Quality Gates – Object Scraper Dashboard
+version: "1.0"
+updated_at: "2026-12-23"
+owner: "R01"
+
+thresholds_policy: >
+  Các ngưỡng định lượng (coverage %, latency, throughput) mang trạng thái PROPOSED
+  cho tới khi R02 (Người dùng) phê duyệt chính thức.
+
+proposed_thresholds:
+  core_logic_line_coverage_pct: {value: 85, status: "PROPOSED", rationale: "Mức đề xuất cho module rủi ro cao (parser, normalization, SQLite, export sanitizer, Sheets sync, SSRF guard)"}
+  dashboard_fragment_poll_seconds: {value: 2, status: "PROPOSED", rationale: "Cân bằng giữa hiển thị thời gian thực và tải đọc SQLite WAL"}
+  max_image_size_bytes: {value: 10485760, status: "PROPOSED", rationale: "Giới hạn 10 MB/ảnh chống tiêu tốn đĩa và bộ nhớ"}
+
+gates:
+  - id: QG-00
+    name: "Discovery Gate"
+    phase: P00
+    evaluator_role: R01
+    approver_role: R01
+    checks:
+      - "REPOSITORY_DISCOVERY.md tồn tại với bằng chứng Git và môi trường thực tế."
+      - "Đã nhận diện khoảng trống bảo mật .gitignore và rủi ro Python PATH."
+    on_fail: "Dừng chuyển P01; bổ sung khảo sát còn thiếu."
+
+  - id: QG-01
+    name: "Requirements Gate"
+    phase: P01
+    evaluator_role: R03
+    approver_role: R02
+    checks:
+      - "SRS/Use Cases có ID duy nhất, không chứa hạng mục ngoài phạm vi chưa duyệt."
+      - "Mọi FR trọng yếu có AC kiểm thử được và liên kết trong RTM."
+    on_fail: "Trả lại R03 làm rõ yêu cầu hoặc trình R02 quyết định phạm vi."
+
+  - id: QG-02
+    name: "Architecture & Security Design Gate"
+    phase: P02
+    evaluator_role: R04
+    approver_role: R04
+    checks:
+      - "DAG 11 modules không chu trình; boundary rules không bị vi phạm."
+      - "Database Schema, SAD và sơ đồ Mermaid hợp lệ cú pháp."
+      - "R09 đã rà soát rủi ro SSRF/XSS/SQLi/secrets/formula injection ở mức thiết kế."
+    on_fail: "Điều chỉnh thiết kế và cập nhật ADR/biểu đồ trước khi lập kế hoạch."
+
+  - id: QG-03
+    name: "Ready-for-Implementation Gate (DoR)"
+    phase: P03
+    evaluator_role: R01
+    approver_role: R01
+    checks:
+      - "Task đạt đủ 8 điều kiện DoR (Task ID, Req ID, Goal, I/O, AC, Modules, Dependencies, Open issues resolved)."
+      - "Test Plan và Acceptance Plan đã xác định cho feature."
+    on_fail: "Giữ task ở BACKLOG/BLOCKED; cấm chuyển sang IN_PROGRESS."
+
+  - id: QG-04
+    name: "Implementation Technical Check"
+    phase: P04
+    evaluator_role: R06
+    approver_role: R04
+    checks:
+      - "ruff check, ruff format --check, mypy src pass."
+      - "Unit tests offline cho module mới pass."
+      - "Không có vi phạm import boundary hay hardcoded secrets."
+    on_fail: "R06 khắc phục tại chỗ trước khi tích hợp P05."
+
+  - id: QG-05
+    name: "Integration Gate"
+    phase: P05
+    evaluator_role: R06
+    approver_role: R04
+    checks:
+      - "Luồng liên module chạy thông suốt với mock HTTP/browser và fake gspread."
+      - "Startup recovery, cancellation và retry cục bộ hoạt động đúng."
+    on_fail: "Mở issue tích hợp và sửa trước khi chuyển R08 kiểm thử P06."
+
+  - id: QG-06
+    name: "Verification, Testing & Security Gate"
+    phase: P06
+    evaluator_role: R08
+    approver_role: R08
+    checks:
+      - "Test Report đầy đủ 7 cấp độ phù hợp phạm vi (dùng python -m pytest trong .venv)."
+      - "0 defect CRITICAL/HIGH mở."
+      - "Security Review (R09): 0 finding CRITICAL/HIGH mở (trừ mục WAIVED của R02)."
+    on_fail: "Chặn chuyển P07; mở Defect/Issue và lặp lại fix -> re-test -> regression."
+
+  - id: QG-07
+    name: "Acceptance & Release Gate"
+    phase: P07
+    evaluator_role: R11
+    approver_role: R02
+    checks:
+      - "100% AC trong phạm vi có bằng chứng và trạng thái hợp lệ (ACCEPTED hoặc WAIVED được R02 duyệt)."
+      - "Tài liệu vận hành/deployment/runbook và CHANGELOG đồng bộ."
+      - "Người dùng (R02) ký duyệt Release Acceptance."
+    on_fail: "Giữ trạng thái IN_REVIEW/REJECTED/BLOCKED; cấm phát hành."

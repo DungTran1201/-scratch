@@ -1,0 +1,30 @@
+# Release Lifecycle – Object Scraper Dashboard
+workflow_id: "WF-REL"
+version: "1.0"
+owner_role: "R01"
+updated_at: "2026-12-23"
+
+stages:
+  - id: REL-01
+    name: "Release Readiness Check"
+    responsible_roles: [R01, R08, R09, R10]
+    entry_criteria: ["QG-06 pass; docs/07-deployment/ đồng bộ với mã nguồn."]
+    exit_criteria: ["Đủ Test Report, Security Review, Deployment Guide, Runbook, CHANGELOG draft."]
+    quality_gate: "0 defect/security finding CRITICAL/HIGH mở."
+    failure_handling: "Chặn release và trả về P06."
+
+  - id: REL-02
+    name: "Release Acceptance Sign-off"
+    responsible_roles: [R11, R02]
+    entry_criteria: ["REL-01 hoàn tất."]
+    exit_criteria: ["Acceptance Report hoàn tất và người dùng (R02) phê duyệt phát hành."]
+    quality_gate: "QG-07"
+    failure_handling: "Không gắn tag/commit release khi thiếu phê duyệt R02."
+
+  - id: REL-03
+    name: "Packaging & Handover Notes"
+    responsible_roles: [R01, R10]
+    entry_criteria: ["R02 đã phê duyệt phát hành."]
+    exit_criteria: ["Cập nhật CHANGELOG.md, PROJECT_STATUS.md, kiểm tra git status sạch secret/DB/log."]
+    quality_gate: "Git audit pass (chỉ commit/push khi người dùng yêu cầu)."
+    failure_handling: "Loại bỏ file nhạy cảm/runtime trước khi bàn giao."

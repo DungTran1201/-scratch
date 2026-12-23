@@ -1,0 +1,38 @@
+# Documentation & Diagram Lifecycle – Object Scraper Dashboard
+workflow_id: "WF-DOC"
+version: "1.0"
+owner_role: "R10"
+updated_at: "2026-12-23"
+
+stages:
+  - id: DOC-01
+    name: "Identify & Classify"
+    responsible_roles: [R10, R01]
+    entry_criteria: ["Có tài liệu mới cần tạo hoặc thay đổi code/schema/requirements."]
+    exit_criteria: ["Đã chọn đúng vị trí trong artifact-matrix.yaml, template và góc Diátaxis."]
+    quality_gate: "Metadata header đầy đủ."
+    failure_handling: "Dừng tạo tài liệu trùng lặp; cập nhật file hiện có."
+
+  - id: DOC-02
+    name: "Author / Update Docs & Diagrams"
+    responsible_roles: [R10, R03, R04, R05, R07]
+    entry_criteria: ["DOC-01 hoàn tất; có nguồn sự thật từ yêu cầu/code."]
+    exit_criteria: ["Tài liệu & biểu đồ Mermaid khớp thuật ngữ GLOSSARY.md và ghi nhãn trạng thái trung thực."]
+    quality_gate: "Tuân thủ documentation-standards.md & diagram-standards.md."
+    failure_handling: "Gắn nhãn PENDING_IMPLEMENTATION nếu code chưa tồn tại; không bịa lệnh/env."
+
+  - id: DOC-03
+    name: "Verify Links & Mermaid Syntax"
+    responsible_roles: [R10, R01]
+    entry_criteria: ["Bản nháp đã lưu."]
+    exit_criteria: ["0 broken relative links, 0 lỗi cú pháp Mermaid, 0 secret bị lộ."]
+    quality_gate: "Script validation pass."
+    failure_handling: "Sửa link/syntax lỗi và chạy lại kiểm tra."
+
+  - id: DOC-04
+    name: "Publish & Sync Index"
+    responsible_roles: [R10]
+    entry_criteria: ["DOC-03 pass."]
+    exit_criteria: ["Đã cập nhật README/INDEX/CHANGELOG khi cần và ghi chú giới hạn render (nếu thiếu mmdc)."]
+    quality_gate: "R01 xác nhận đồng bộ trước P07."
+    failure_handling: "Mở task bổ sung nếu còn tài liệu lệch so với code."

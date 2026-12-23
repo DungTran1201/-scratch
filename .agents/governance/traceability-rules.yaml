@@ -1,0 +1,37 @@
+# Requirement Traceability Rules – Object Scraper Dashboard
+version: "1.0"
+updated_at: "2026-12-23"
+owner: "R03"
+
+id_patterns:
+  requirement_functional: "^FR-[0-9]{3}$"
+  requirement_non_functional: "^NFR-[0-9]{3}$"
+  user_story: "^US-[0-9]{3}$"
+  use_case: "^UC-[0-9]{3}$"
+  business_rule: "^BR-[0-9]{3}$"
+  acceptance_criteria: "^AC-[0-9]{3}$"
+  adr: "^ADR-[0-9]{4}$"
+  diagram: "^DIAG-[A-Z]+-[0-9]{3}$"
+  task: "^TSK-[0-9]{3}$"
+  test_case: "^TC-[0-9]{3}$"
+  defect: "^DEF-[0-9]{3}$"
+  risk: "^RSK-[0-9]{3}$"
+  change_request: "^CR-[0-9]{3}$"
+  decision: "^DEC-[0-9]{3}$"
+
+traceability_chain:
+  - {from: "Project Objective", to: "FR/NFR"}
+  - {from: "FR/NFR", to: "UC/US"}
+  - {from: "FR/NFR", to: "AC"}
+  - {from: "FR/NFR", to: "Architecture / Diagram / Module"}
+  - {from: "FR/NFR", to: "Task (TSK-*)"}
+  - {from: "AC", to: "Test Case (TC-*)"}
+  - {from: "TC", to: "Defect (DEF-*) [if failed]"}
+  - {from: "AC", to: "Acceptance Evidence & Status"}
+
+mandatory_rules:
+  - "Mọi FR-* phải liên kết ít nhất một AC-* và ít nhất một TC-* trước khi vào Release Acceptance."
+  - "Mọi Task triển khai phải liên kết tới Requirement ID hoặc ghi lý do ngoại lệ kỹ thuật."
+  - "Mọi Defect phải liên kết tới TC-* phát hiện lỗi và regression TC-* xác nhận sửa."
+  - "Nguồn đối chiếu trung tâm là docs/06-acceptance/REQUIREMENT_TRACEABILITY_MATRIX.md."
+  - "Trạng thái RTM phải cập nhật đồng bộ khi Change Request được R02 phê duyệt."

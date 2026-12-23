@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboard — Object Scraper</title>
+    <link rel="stylesheet" href="/css/main.css" />
+    <link rel="stylesheet" href="/css/layout.css" />
+    <link rel="stylesheet" href="/css/components.css" />
+    <link rel="stylesheet" href="/css/pages/dashboard.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside id="sidebar-host"></aside>
+      <div class="main-area">
+        <header id="header-host"></header>
+        <main class="content">
+          <section class="grid-4" id="kpi-grid"></section>
+
+          <section class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Browser Profile Status</h2>
+                <a class="btn btn-sm" href="/pages/browser-settings.html">Manage Browser</a>
+              </div>
+              <div id="browser-status-panel" class="muted">Loading browser status...</div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Job Distribution</h2>
+                <span class="muted" id="success-rate-label">Success Rate: —</span>
+              </div>
+              <canvas id="job-chart" class="chart-canvas" aria-label="Scraping job distribution chart"></canvas>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">Quick Scrape</h2>
+              <a class="btn btn-sm" href="/pages/scraping.html">Open Scraping Manager</a>
+            </div>
+            <form id="quick-scrape-form" class="form-group">
+              <label class="form-label" for="quick-url-input">Target Product URL (HTTP/HTTPS)</label>
+              <div class="btn-row">
+                <input id="quick-url-input" class="input" type="url" placeholder="https://example.com/product/..." required style="flex:1; min-width:240px;" />
+                <button class="btn btn-primary" type="submit" id="quick-scrape-btn">Start Scraping</button>
+              </div>
+            </form>
+            <div id="quick-scrape-feedback" class="muted"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">Recent Activities</h2>
+              <button class="btn btn-sm" id="refresh-dashboard-btn" type="button">Refresh</button>
+            </div>
+            <div id="activities-slot" class="empty-state">Loading recent activities...</div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <script type="module" src="/js/pages/dashboard.js"></script>
+  </body>
+</html>

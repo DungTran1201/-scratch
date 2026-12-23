@@ -1,0 +1,113 @@
+# Role Permission Matrix – Object Scraper Dashboard
+version: "2.0"
+updated_at: "2026-12-23"
+owner: "R01"
+
+execution_mode:
+  platform_model: "single_agent_stage_switching"
+  notes: >
+    Trong môi trường chỉ có một AI Coding Agent, Agent đảm nhiệm tuần tự các vai trò
+    theo từng stage và phải ghi tách biệt vai trò trong handoff/báo cáo. Không được tuyên bố
+    có nhiều agent độc lập nếu nền tảng thực tế không hỗ trợ.
+  final_human_approver_role: "R02"
+
+permission_types:
+  - EXECUTE    # Thực hiện / tạo / sửa artifact thuộc trách nhiệm
+  - REVIEW     # Rà soát, kiểm định, phản biện độc lập
+  - RECOMMEND  # Đề xuất phương án / kết luận / ưu tiên
+  - APPROVE    # Phê duyệt chính thức có hiệu lực chuyển gate
+
+roles:
+  R01: {name: "Orchestrator", file: ".agents/roles/R01-orchestrator.md", is_human_owned: false}
+  R02: {name: "Product Owner", file: ".agents/roles/R02-product-owner.md", is_human_owned: true}
+  R03: {name: "Business Analyst", file: ".agents/roles/R03-business-analyst.md", is_human_owned: false}
+  R04: {name: "Solution Architect", file: ".agents/roles/R04-solution-architect.md", is_human_owned: false}
+  R05: {name: "UI/UX Designer", file: ".agents/roles/R05-ui-ux-designer.md", is_human_owned: false}
+  R06: {name: "Software Engineer", file: ".agents/roles/R06-software-engineer.md", is_human_owned: false}
+  R07: {name: "Data Engineer", file: ".agents/roles/R07-data-engineer.md", is_human_owned: false}
+  R08: {name: "QA Engineer", file: ".agents/roles/R08-qa-engineer.md", is_human_owned: false}
+  R09: {name: "Security Reviewer", file: ".agents/roles/R09-security-reviewer.md", is_human_owned: false}
+  R10: {name: "Technical Writer", file: ".agents/roles/R10-technical-writer.md", is_human_owned: false}
+  R11: {name: "Acceptance Reviewer", file: ".agents/roles/R11-acceptance-reviewer.md", is_human_owned: false}
+  R12: {name: "Frontend Engineer", file: ".agents/roles/R12-frontend-engineer.md", is_human_owned: false}
+  R13: {name: "Backend Engineer", file: ".agents/roles/R13-backend-engineer.md", is_human_owned: false}
+  R14: {name: "Browser Automation Engineer", file: ".agents/roles/R14-browser-automation-engineer.md", is_human_owned: false}
+
+activity_permissions:
+  scope_and_priority:
+    EXECUTE: [R02]
+    REVIEW: [R01, R03, R04]
+    RECOMMEND: [R01, R03, R04]
+    APPROVE: [R02]
+
+  requirements_and_srs:
+    EXECUTE: [R03]
+    REVIEW: [R04, R05, R08, R11]
+    RECOMMEND: [R01, R03]
+    APPROVE: [R02]
+
+  architecture_and_adrs:
+    EXECUTE: [R04]
+    REVIEW: [R06, R07, R09]
+    RECOMMEND: [R04, R07]
+    APPROVE: [R04, R02] # R04 duyệt nội bộ trong stack; R02 duyệt khi đổi stack/phạm vi
+
+  database_and_data_contracts:
+    EXECUTE: [R07]
+    REVIEW: [R04, R06, R08, R09]
+    RECOMMEND: [R07]
+    APPROVE: [R04, R02] # R02 duyệt khi ảnh hưởng contract nghiệp vụ
+
+  ui_ux_specifications:
+    EXECUTE: [R05]
+    REVIEW: [R03, R06, R08]
+    RECOMMEND: [R05]
+    APPROVE: [R02]
+
+  source_code_implementation:
+    EXECUTE: [R06, R12, R13, R14]
+    REVIEW: [R04, R09]
+    RECOMMEND: [R06, R12, R13, R14]
+    APPROVE: [R04] # Duyệt kỹ thuật boundary; không phải acceptance nghiệp vụ
+
+  documentation_and_runbooks:
+    EXECUTE: [R10]
+    REVIEW: [R01, R06, R08, R11]
+    RECOMMEND: [R10]
+    APPROVE: [R01]
+
+  testing_execution_and_reports:
+    EXECUTE: [R08]
+    REVIEW: [R01, R06, R11]
+    RECOMMEND: [R08]
+    APPROVE: [R08] # Chỉ duyệt kết quả QA Gate (QG-06), không duyệt Release Acceptance
+
+  security_review:
+    EXECUTE: [R09]
+    REVIEW: [R04, R01]
+    RECOMMEND: [R09]
+    APPROVE: [R09, R02] # R09 duyệt PASS; R02 duy nhất duyệt WAIVED cho High/Critical
+
+  acceptance_evaluation:
+    EXECUTE: [R11]
+    REVIEW: [R01, R08, R09]
+    RECOMMEND: [R11]
+    APPROVE: [R02] # R11 không tự phê duyệt cuối cùng
+
+  release_and_waivers:
+    EXECUTE: [R01, R10]
+    REVIEW: [R08, R09, R11]
+    RECOMMEND: [R01, R11]
+    APPROVE: [R02]
+
+  project_management_tracking:
+    EXECUTE: [R01]
+    REVIEW: [R02]
+    RECOMMEND: [R01]
+    APPROVE: [R02] # Duyệt milestone/schedule/change request lớn
+
+separation_of_duties_rules:
+  - "R06, R12, R13, R14 (Engineering roles) MUST NOT hold APPROVE permission on acceptance_evaluation or release_and_waivers."
+  - "R11 (Acceptance Reviewer) MUST NOT hold APPROVE permission on release_and_waivers."
+  - "R08 (QA Engineer) testing gate MUST remain separate from acceptance_evaluation (R11/R02)."
+  - "Only R02 (human Product Owner) may approve scope changes, WAIVED status, and final release acceptance."

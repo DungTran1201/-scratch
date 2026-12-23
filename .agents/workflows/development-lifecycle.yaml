@@ -1,0 +1,146 @@
+# Development Lifecycle Workflow – Object Scraper Dashboard
+workflow_id: "WF-DEV"
+version: "2.0"
+owner_role: "R01"
+updated_at: "2026-12-23"
+
+phases:
+  - id: P00
+    name: "Repository Discovery"
+    depends_on: []
+    objective: "Khảo sát hiện trạng cấu trúc, tài liệu, Git, cấu hình, công cụ runtime và phát hiện trùng lặp/khoảng trống."
+    entry_criteria: ["Nhận nhiệm vụ và đã đọc AGENTS.md."]
+    responsible_roles: [R01]
+    required_skills: [project-discovery]
+    activities:
+      - "Kiểm kê cây thư mục, README, configs, .agents/, và Git branch/status."
+      - "Phát hiện xung đột Python PATH, khoảng trống .gitignore và tài sản tái sử dụng."
+    required_inputs: ["AGENTS.md", "Repository root", "Git status"]
+    required_outputs: ["docs/00-project-foundation/REPOSITORY_DISCOVERY.md"]
+    exit_criteria: ["Báo cáo khảo sát đầy đủ bằng chứng thực tế; không ghi đè file hiện hữu."]
+    quality_gate: "QG-00"
+    failure_handling: "Dừng chuyển P01 nếu còn phần cấu hình/Git chưa xác minh; bổ sung kiểm tra trước khi tiếp tục."
+    handoff_requirements: "R01 bàn giao hiện trạng, rủi ro và danh sách tài sản tái sử dụng cho R03/R04."
+
+  - id: P01
+    name: "Requirements Engineering"
+    depends_on: [P00]
+    objective: "Thu thập, chuẩn hóa yêu cầu chức năng/phi chức năng, User Stories, Use Cases và Acceptance Criteria."
+    entry_criteria: ["QG-00 pass; có PROJECT_BRIEF và PROJECT_SCOPE."]
+    responsible_roles: [R03, R02]
+    required_skills: [requirements-engineering, diagram-engineering]
+    activities:
+      - "Xây dựng SRS (FR/NFR), User Stories, Use Cases và edge cases."
+      - "Cập nhật phần Requirements của RTM và trình R02 duyệt phạm vi."
+    required_inputs: ["REPOSITORY_DISCOVERY.md", "PROJECT_BRIEF.md", "PROJECT_SCOPE.md"]
+    required_outputs: ["docs/01-requirements/SRS.md", "docs/01-requirements/USE_CASES.md", "docs/01-requirements/USER_STORIES.md"]
+    exit_criteria: ["Mọi FR trọng yếu có ID duy nhất, AC kiểm thử được và liên kết RTM; R02 phê duyệt phạm vi."]
+    quality_gate: "QG-01"
+    failure_handling: "Trả lại R03 làm rõ yêu cầu mơ hồ hoặc tách Change Request cho nội dung ngoài phạm vi."
+    handoff_requirements: "R03 bàn giao danh sách Req ID, AC và câu hỏi mở đã chốt cho R04/R05/R07/R08."
+
+  - id: P02
+    name: "System Analysis & Architecture"
+    depends_on: [P01]
+    objective: "Phân tích luồng nghiệp vụ/dữ liệu, thiết kế kiến trúc phân lớp, Database Schema, biểu đồ Mermaid và rà soát bảo mật sớm."
+    entry_criteria: ["QG-01 pass."]
+    responsible_roles: [R03, R04, R07, R09]
+    required_skills: [architecture-design, database-management, diagram-engineering, security-review]
+    activities:
+      - "Hoàn thiện BUSINESS_AND_DATA_ANALYSIS.md và BUSINESS_RULES."
+      - "Thiết kế SAD, INTERFACE_SPECIFICATIONS, DATABASE_DESIGN, ADRs và Mermaid diagrams."
+      - "R09 review rủi ro SSRF/XSS/SQLi/secrets/formula injection."
+    required_inputs: ["SRS.md", "USE_CASES.md", "CONSTRAINTS.md"]
+    required_outputs: ["docs/02-analysis/BUSINESS_AND_DATA_ANALYSIS.md", "docs/03-architecture/SAD.md", "docs/03-architecture/DATABASE_DESIGN.md", "docs/diagrams/README.md"]
+    exit_criteria: ["DAG 11 modules không chu trình, boundary rules chặt, diagrams hợp lệ, không có lỗi kiến trúc Critical/High."]
+    quality_gate: "QG-02"
+    failure_handling: "Điều chỉnh thiết kế, cập nhật ADR và rà soát lại cùng R07/R09 trước khi lập kế hoạch."
+    handoff_requirements: "R04/R07 bàn giao interface contracts, schema, import rules và build waves cho R05/R06/R08."
+
+  - id: P03
+    name: "Detailed Design & Planning"
+    depends_on: [P02]
+    objective: "Thiết kế chi tiết UI/UX và component specs, chia tasks theo build waves, lập Test Plan và Acceptance Plan."
+    entry_criteria: ["QG-02 pass."]
+    responsible_roles: [R05, R04, R08, R11, R01]
+    required_skills: [fastapi-backend, frontend-html, testing-quality, project-management, diagram-engineering]
+    activities:
+      - "Hoàn thiện UI/UX Specs, wireframes và Navigation Design."
+      - "Chia implementation tasks (TSK-*) đạt DoR trong TASK_TRACKING.md."
+      - "Xây TEST_STRATEGY, TEST_PLAN và ACCEPTANCE_PLAN."
+    required_inputs: ["SAD.md", "DATABASE_DESIGN.md", "USE_CASES.md"]
+    required_outputs: ["docs/04-design/UI_UX_AND_DESIGN_BASELINE.md", "docs/05-testing/TEST_PLAN.md", "docs/06-acceptance/ACCEPTANCE_PLAN.md", "docs/08-project-management/TASK_TRACKING.md"]
+    exit_criteria: ["Mọi task chuyển sang READY đạt đủ 8 tiêu chí DoR."]
+    quality_gate: "QG-03"
+    failure_handling: "Giữ task ở BACKLOG/BLOCKED tới khi đủ phụ thuộc, AC và giải quyết câu hỏi mở."
+    handoff_requirements: "R01 phát hành danh sách task READY theo thứ tự wave cho R06."
+
+  - id: P04
+    name: "Implementation"
+    depends_on: [P03]
+    objective: "Triển khai từng module theo đúng build wave kèm unit tests offline và kiểm tra tĩnh."
+    entry_criteria: ["QG-03 pass; task trạng thái READY; .env/.gitignore sẵn sàng."]
+    responsible_roles: [R06, R07]
+    required_skills: [python-development, web-scraping, database-management, data-export, google-sheets-integration, fastapi-backend, frontend-html]
+    activities:
+      - "Viết code theo đúng layer boundary trong src/object_scraper/."
+      - "Viết unit tests offline trong tests/unit/ và contract tests trong tests/contract/."
+      - "Chạy ruff, mypy và python -m pytest trong .venv."
+    required_inputs: ["Task READY", "SAD.md", "DATABASE_DESIGN.md", "UI_UX_AND_DESIGN_BASELINE.md"]
+    required_outputs: ["Source code under src/object_scraper/", "Unit/contract tests under tests/"]
+    exit_criteria: ["ruff, mypy, unit tests pass; không rò rỉ boundary hoặc secrets."]
+    quality_gate: "QG-04"
+    failure_handling: "Khắc phục tại chỗ, ghi Defect/Issue nếu ảnh hưởng thiết kế và báo R04 nếu cần đổi contract."
+    handoff_requirements: "R06 cung cấp Task ID, Req ID, danh sách file sửa, output self-check cho bước tích hợp P05."
+
+  - id: P05
+    name: "Integration"
+    depends_on: [P04]
+    objective: "Tích hợp end-to-end các layers: Dashboard -> Application -> Workers -> Infrastructure -> SQLite/Export/Sheets."
+    entry_criteria: ["QG-04 pass cho các module phụ thuộc."]
+    responsible_roles: [R06, R07]
+    required_skills: [web-scraping, database-management, data-export, google-sheets-integration, fastapi-backend, frontend-html]
+    activities:
+      - "Nối luồng tạo job -> worker nền -> SQLite WAL -> fragment polling."
+      - "Kiểm chứng cancel, retry cục bộ, startup recovery, export và Sheets sync với fakes/mock."
+    required_inputs: ["Implemented modules", "capability-dependencies.yaml"]
+    required_outputs: ["Integrated pipeline", "Integration tests under tests/integration/"]
+    exit_criteria: ["Tích hợp liên module chạy thông suốt không lỗi biên."]
+    quality_gate: "QG-05"
+    failure_handling: "Mở Issue tích hợp, cô lập adapter lỗi và chạy lại kiểm tra sau khi sửa."
+    handoff_requirements: "R06 chuyển build sạch + hướng dẫn chạy test cho R08 và R09."
+
+  - id: P06
+    name: "Verification & Testing"
+    depends_on: [P05]
+    objective: "Thực thi kiểm thử độc lập 7 cấp độ và Security Review trước khi chuyển nghiệm thu."
+    entry_criteria: ["QG-05 pass."]
+    responsible_roles: [R08, R09]
+    required_skills: [testing-quality, security-review, fastapi-backend, frontend-html]
+    activities:
+      - "Thực thi WF-TEST (Static, Unit, Integration, Contract, AppTest/E2E, Regression, Security)."
+      - "R09 rà soát SSRF, XSS, SQLi, formula injection, secrets và robots.txt."
+    required_inputs: ["Integrated build", "TEST_PLAN.md", "TEST_CASES.md"]
+    required_outputs: ["Test Report", "Defect Reports (if any)", "docs/05-testing/SECURITY_REVIEW.md"]
+    exit_criteria: ["0 defect CRITICAL/HIGH mở; 0 security finding CRITICAL/HIGH mở (trừ WAIVED của R02)."]
+    quality_gate: "QG-06"
+    failure_handling: "Trả defect về R06 sửa -> R08 re-test + regression -> R09 re-review."
+    handoff_requirements: "R08 & R09 bàn giao bằng chứng kiểm thử và Security Review cho R11."
+
+  - id: P07
+    name: "Acceptance & Release"
+    depends_on: [P06]
+    objective: "Đánh giá nghiệm thu evidence-based (WF-ACC), đồng bộ tài liệu vận hành (WF-DOC) và trình R02 phê duyệt phát hành (WF-REL)."
+    entry_criteria: ["QG-06 pass."]
+    responsible_roles: [R11, R10, R01, R02]
+    required_skills: [technical-documentation, project-management, testing-quality]
+    activities:
+      - "R11 đối chiếu 100% AC trong RTM và lập Acceptance Report."
+      - "R10 đồng bộ README, DEPLOYMENT_GUIDE, RUNBOOK và CHANGELOG."
+      - "R01 trình R02 (người dùng) ký duyệt phát hành cuối cùng."
+    required_inputs: ["Test Report", "SECURITY_REVIEW.md", "RTM", "Updated docs"]
+    required_outputs: ["Acceptance Report", "docs/07-deployment/DEPLOYMENT_GUIDE.md", "CHANGELOG.md"]
+    exit_criteria: ["100% AC có bằng chứng; R02 phê duyệt Release Acceptance."]
+    quality_gate: "QG-07"
+    failure_handling: "Giữ trạng thái REJECTED/BLOCKED/IN_REVIEW; lập action items khắc phục và quay lại phase phù hợp."
+    handoff_requirements: "R01 cập nhật PROJECT_STATUS.md và thông báo trạng thái cuối cùng kèm các giới hạn còn lại."

@@ -1,0 +1,10 @@
+# Object Scraper Dashboard – Development & QA Dependencies
+# Install inside .venv ONLY after requirements.txt:
+# .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+
+pytest>=9.0,<10.0
+pytest-cov>=6.0,<8.0
+httpx>=0.27,<1.0
+ruff>=0.10,<1.0
+mypy>=1.15,<3.0
+bandit>=1.7,<2.0

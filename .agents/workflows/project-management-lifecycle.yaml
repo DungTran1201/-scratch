@@ -1,0 +1,58 @@
+# Project Management & Change Lifecycle – Object Scraper Dashboard
+workflow_id: "WF-PM"
+version: "1.0"
+owner_role: "R01"
+updated_at: "2026-12-23"
+
+task_statuses:
+  - BACKLOG
+  - READY
+  - IN_PROGRESS
+  - IN_REVIEW
+  - BLOCKED
+  - TESTING
+  - ACCEPTANCE
+  - COMPLETED
+  - CANCELLED
+
+allowed_transitions:
+  BACKLOG: [READY, CANCELLED]
+  READY: [IN_PROGRESS, BLOCKED, CANCELLED]
+  IN_PROGRESS: [IN_REVIEW, BLOCKED, CANCELLED]
+  IN_REVIEW: [TESTING, IN_PROGRESS, BLOCKED]
+  BLOCKED: [READY, IN_PROGRESS, CANCELLED]
+  TESTING: [ACCEPTANCE, IN_PROGRESS, BLOCKED]
+  ACCEPTANCE: [COMPLETED, IN_PROGRESS, BLOCKED]
+  COMPLETED: []
+  CANCELLED: []
+
+change_management_steps:
+  - id: CR-01
+    name: "Change Request"
+    owner_role: R01
+    description: "Ghi nhận yêu cầu thay đổi (Scope/Requirements/Architecture/Tech/DB/Interface/AC)."
+  - id: CR-02
+    name: "Impact Analysis"
+    owner_role: R04
+    description: "Đánh giá tác động kỹ thuật, bảo mật, test, rủi ro và tiến độ."
+  - id: CR-03
+    name: "Affected Artifacts"
+    owner_role: R03
+    description: "Liệt kê toàn bộ file tài liệu, diagram, schema, test cases và RTM cần cập nhật."
+  - id: CR-04
+    name: "Decision & Approval"
+    owner_role: R02
+    description: "Người dùng (R02) quyết định APPROVED / REJECTED / DEFERRED; ghi vào DECISION_LOG.md."
+  - id: CR-05
+    name: "Implementation & Verification"
+    owner_role: R06
+    description: "Thực thi theo WF-DEV, kiểm thử theo WF-TEST và nghiệm thu theo WF-ACC."
+  - id: CR-06
+    name: "Documentation & Changelog Update"
+    owner_role: R10
+    description: "Đồng bộ tài liệu, RTM, diagrams và CHANGELOG.md."
+
+failure_handling: "Chặn chuyển trạng thái task nếu thiếu DoR/DoD hoặc thiếu bằng chứng tương ứng; mọi CR lớn chưa được R02 duyệt không được triển khai."
+entry_criteria: ["Có yêu cầu task mới, cập nhật tiến độ, rủi ro, issue hoặc Change Request."]
+exit_criteria: ["Các file trong docs/08-project-management/ nhất quán và mọi thay đổi lớn có bản ghi DECISION_LOG.md."]
+quality_gate: "Tuân thủ project-management-standards.md."

@@ -221,3 +221,48 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# =====================================================================
+# Object Scraper Dashboard – Security, Credentials & Runtime Artifacts
+# =====================================================================
+# Local SQLite databases and WAL/SHM sidecars
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite3-journal
+*-wal
+*-shm
+
+# Google Cloud / OAuth / Service Account credentials & tokens
+credentials*.json
+service-account*.json
+service_account*.json
+client_secret*.json
+token*.json
+*.pem
+*.key
+
+# Browser sessions / cookies / scraped storage states / local automation profile
+storage_state*.json
+cookies*.json
+BrowserProfile/
+browser_profile/
+ms-playwright/
+
+# Runtime data, exports, images, and logs (keep READMEs & committed samples)
+data/*
+!data/README.md
+!data/samples/
+!data/samples/**
+exports/
+downloads/
+logs/*
+!logs/README.md
+artifacts/
+cov_annotate/
+

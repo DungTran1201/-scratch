@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Browser Settings — Object Scraper</title>
+    <link rel="stylesheet" href="/css/main.css" />
+    <link rel="stylesheet" href="/css/layout.css" />
+    <link rel="stylesheet" href="/css/components.css" />
+    <link rel="stylesheet" href="/css/pages/dashboard.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside id="sidebar-host"></aside>
+      <div class="main-area">
+        <header id="header-host"></header>
+        <main class="content">
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">Google Chrome Stable & Isolated Profile</h2>
+              <span id="browser-status-badge"></span>
+            </div>
+            <div id="browser-kv-slot" class="muted">Loading browser configuration...</div>
+            <div id="browser-alert-slot" style="margin-top:14px;"></div>
+            <div class="btn-row" style="margin-top:16px;">
+              <button class="btn" id="detect-chrome-btn" type="button">Detect Chrome</button>
+              <button class="btn" id="init-profile-btn" type="button">Initialize Profile</button>
+              <button class="btn btn-primary" id="launch-chrome-btn" type="button">Launch Chrome</button>
+              <button class="btn" id="verify-profile-btn" type="button">Verify Profile Path</button>
+              <button class="btn" id="diagnostics-btn" type="button">Open Browser Diagnostics</button>
+              <button class="btn btn-danger" id="close-chrome-btn" type="button">Close Browser</button>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2 class="card-title" style="margin-bottom:10px;">First-Time Manual Google Login Guide</h2>
+            <ol style="margin:0; padding-left:20px; line-height:1.65;">
+              <li>Click <strong>Launch Chrome</strong> to open the real Google Chrome Stable window using the isolated automation profile.</li>
+              <li>If a target site requires Google login, sign in <strong>manually</strong> inside that Chrome window — never enter your password in this dashboard.</li>
+              <li>The profile stays persistent across restarts under the configured User Data Directory without touching your personal Chrome profiles.</li>
+              <li>Click <strong>Verify Profile Path</strong> to confirm the active path via <code>chrome://version</code>.</li>
+            </ol>
+          </section>
+
+          <section class="card" id="diagnostics-card" hidden>
+            <div class="card-header">
+              <h2 class="card-title">Browser Diagnostics Output</h2>
+              <button class="btn btn-sm" id="hide-diagnostics-btn" type="button">Hide</button>
+            </div>
+            <pre id="diagnostics-output" class="code-box"></pre>
+          </section>
+        </main>
+      </div>
+    </div>
+    <script type="module" src="/js/pages/browser-settings.js"></script>
+  </body>
+</html>

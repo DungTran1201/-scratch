@@ -1,0 +1,70 @@
+[build-system]
+requires = ["setuptools>=75.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "object-scraper-dashboard"
+version = "0.1.0"
+description = "Product scraping, catalog management, export, and Google Sheets sync dashboard (FastAPI + HTML5/CSS3/Vanilla JS)."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115,<1.0",
+    "uvicorn>=0.32,<1.0",
+    "websockets>=13.0,<17.0",
+    "pydantic>=2.9,<3.0",
+    "sqlalchemy>=2.0,<3.0",
+    "playwright>=1.60,<2.0",
+    "beautifulsoup4>=4.12,<5.0",
+    "lxml>=5.2,<7.0",
+    "pandas>=3.0,<4.0",
+    "openpyxl>=3.1,<4.0",
+    "gspread>=6.1,<7.0",
+    "google-auth>=2.35,<3.0",
+    "pyyaml>=6.0,<7.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9.0,<10.0",
+    "pytest-cov>=6.0,<8.0",
+    "httpx>=0.27,<1.0",
+    "ruff>=0.10,<1.0",
+    "mypy>=1.15,<3.0",
+    "bandit>=1.7,<2.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+
+[tool.mypy]
+python_version = "3.11"
+mypy_path = "src"
+strict = false
+warn_unused_ignores = true
+warn_redundant_casts = true
+check_untyped_defs = true
+disallow_untyped_defs = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "unit: Fast offline unit tests using fixtures and test doubles.",
+    "integration: Integration tests with temporary SQLite or controlled local services.",
+    "contract: Schema and external-adapter contract tests (fake clients).",
+    "e2e: End-to-end tests requiring real Chrome Stable and local controlled HTTP server.",
+    "security: Security guard regression tests (SSRF, XSS, SQLi, formula injection).",
+]
