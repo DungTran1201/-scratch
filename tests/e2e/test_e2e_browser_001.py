@@ -28,8 +28,9 @@ import uvicorn
 import websockets
 from openpyxl import load_workbook
 
+from object_scraper.common.errors import BrowserProfileLockError
 from object_scraper.config.settings import load_settings
-from object_scraper.domain.enums import BrowserStatus
+from object_scraper.domain.enums import BrowserStatus, ProfileLockState
 from object_scraper.infrastructure.browser import BrowserManager
 from object_scraper.main import create_app
 
@@ -221,7 +222,7 @@ def test_e2e_browser_001_fastapi_html_chrome_stable_pipeline(tmp_path: Path) -> 
                 f"ws://127.0.0.1:{api_port}/ws/events", ws_events, ws_stop
             )
 
-            # 3. Launch real Google Chrome Stable via FastAPI
+            # 3. Launch real sandboxed Google Chrome Stable via FastAPI (DEF-CHROME-001)
             launch_res = client.post("/api/v1/browser/launch")
             assert launch_res.status_code == 200
             b_status = launch_res.json()
@@ -231,6 +232,47 @@ def test_e2e_browser_001_fastapi_html_chrome_stable_pipeline(tmp_path: Path) -> 
             verified_profile_path = b_status["verified_profile_path"]
             assert verified_profile_path is not None
             assert str(profile_dir).lower() in verified_profile_path.lower()
+            # Sandbox verification: --no-sandbox MUST NOT appear in chrome://version command line
+            assert b_status["sandbox_enabled"] is True, b_status
+            assert b_status["has_no_sandbox_flag"] is False, b_status
+            assert "--no-sandbox" not in b_status["launch_args"], b_status["launch_args"]
+            # Ownership verification (DEF-PROFILE-001): app-owned != external lock!
+            assert b_status["active_context"] is True
+            assert b_status["profile_locked"] is False
+            assert b_status["lock_state"] == ProfileLockState.OWNED_BY_APPLICATION.value
+
+            # Diagnostics endpoint MUST agree on ownership & sandbox state
+            diag_res = client.post("/api/v1/browser/diagnostics").json()
+            assert diag_res["profile_config"]["profile_locked"] is False
+            assert (
+                diag_res["profile_config"]["lock_state"]
+                == ProfileLockState.OWNED_BY_APPLICATION.value
+            )
+            assert diag_res["sandbox_status"] == "Enabled"
+            assert diag_res["health"]["active_context"] is True
+            assert diag_res["health"]["profile_locked"] is False
+            assert diag_res["health"]["status"] == BrowserStatus.CONNECTED.value
+
+            # Scenario 3: External BrowserManager MUST refuse second launch & lazy navigate
+            ext_bm = BrowserManager(
+                profile_name="External Competitor",
+                profile_dir=profile_dir,
+                chrome_executable_path=settings.chrome_executable_path,
+                headless=False,
+            )
+            try:
+                ext_health = ext_bm.launch(verify_via_version_page=False)
+                assert ext_health.status == BrowserStatus.LOCKED
+                assert ext_health.profile_locked is True
+                assert ext_health.lock_state == ProfileLockState.LOCKED_BY_EXTERNAL_PROCESS
+                assert ext_health.active_context is False
+                # Lazy navigate_and_capture() must ALSO respect external lock check!
+                with pytest.raises(BrowserProfileLockError):
+                    ext_bm.navigate_and_capture(
+                        f"http://127.0.0.1:{target_port}/product/ergonomic-chair"
+                    )
+            finally:
+                ext_bm.shutdown()
 
             # 4. Capture product screenshot + set persistent session cookie via real Chrome context
             def _capture_product_and_cookie() -> None:
@@ -303,6 +345,11 @@ def test_e2e_browser_001_fastapi_html_chrome_stable_pipeline(tmp_path: Path) -> 
                     pg.goto(f"{base_url}/pages/products.html", wait_until="networkidle")
                     pg.wait_for_selector("table.data-table tbody tr", timeout=10000)
                     pg.screenshot(path=str(EVIDENCE_DIR / "e2e_html_products.png"), full_page=True)
+                    pg.goto(f"{base_url}/pages/browser-settings.html", wait_until="networkidle")
+                    pg.wait_for_selector("#browser-kv-slot .kv-key", timeout=10000)
+                    pg.screenshot(
+                        path=str(EVIDENCE_DIR / "e2e_html_browser_settings.png"), full_page=True
+                    )
                 finally:
                     pg.close()
 

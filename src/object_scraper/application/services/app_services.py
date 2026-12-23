@@ -62,21 +62,28 @@ class BrowserService:
                     "profile_path": health.profile_path,
                     "verified_profile_path": health.verified_profile_path,
                     "active_context": health.active_context,
+                    "profile_locked": health.profile_locked,
+                    "lock_state": health.lock_state.value,
+                    "sandbox_enabled": health.sandbox_enabled,
                 },
             )
 
     def get_config(self) -> dict[str, Any]:
-        info = self._bm.profile_manager.get_info()
+        info = self._bm.get_profile_info()
         return {
             "browser_name": "Google Chrome",
             "profile_name": info.profile_name,
             "profile_path": info.profile_dir,
             "profile_exists": info.exists,
             "profile_locked": info.is_locked,
+            "lock_state": info.lock_state.value,
             "lock_reason": info.lock_reason,
             "session_mode": "Persistent",
             "headless": self._bm.headless,
         }
+
+    def list_external_profile_processes(self) -> list[dict[str, Any]]:
+        return self._bm.list_external_profile_processes()
 
     def detect_chrome(self) -> dict[str, Any]:
         try:
@@ -88,7 +95,7 @@ class BrowserService:
 
     def initialize_profile(self) -> dict[str, Any]:
         profile_dir = self._bm.profile_manager.ensure_profile_dir()
-        info = self._bm.profile_manager.get_info()
+        info = self._bm.get_profile_info()
         self._config_repo.set(
             "browser_profile",
             {
@@ -102,6 +109,7 @@ class BrowserService:
             "profile_name": info.profile_name,
             "profile_path": str(profile_dir),
             "is_locked": info.is_locked,
+            "lock_state": info.lock_state.value,
             "lock_reason": info.lock_reason,
         }
 

@@ -12,12 +12,15 @@ from pathlib import Path
 from typing import Any
 
 from object_scraper.common.errors import BrowserError, BrowserProfileLockError
-from object_scraper.domain.enums import BrowserStatus
-from object_scraper.domain.models import BrowserHealth, PageFetchResult
+from object_scraper.domain.enums import BrowserStatus, ProfileLockState
+from object_scraper.domain.models import BrowserHealth, BrowserProfileInfo, PageFetchResult
 from object_scraper.infrastructure.browser.chrome_detector import ChromeDetector
 from object_scraper.infrastructure.browser.health_checker import BrowserHealthChecker
 from object_scraper.infrastructure.browser.launcher import BrowserLauncher
-from object_scraper.infrastructure.browser.profile_manager import BrowserProfileManager
+from object_scraper.infrastructure.browser.profile_manager import (
+    BrowserProfileManager,
+    find_external_chrome_processes_for_profile,
+)
 from object_scraper.infrastructure.browser.session import BrowserSession
 
 logger = logging.getLogger("object_scraper.browser")
@@ -54,16 +57,37 @@ class BrowserManager:
         self._thread: threading.Thread | None = None
         self._thread_lock = threading.Lock()
         self._health_lock = threading.Lock()
+        self._owned_active = False
         self._last_health: BrowserHealth | None = None
         self._last_error: str | None = None
+
+    def _set_owned_active(self, value: bool) -> None:
+        with self._health_lock:
+            self._owned_active = value
+
+    def is_session_owned(self) -> bool:
+        """Thread-safe ownership flag (never touches Playwright objects across threads)."""
+        with self._health_lock:
+            return self._owned_active
+
+    def get_profile_info(self) -> BrowserProfileInfo:
+        """Return profile info accounting for whether this BrowserManager owns the session."""
+        return self.profile_manager.get_info(owned_by_application=self.is_session_owned())
+
+    def list_external_profile_processes(self) -> list[dict[str, Any]]:
+        """Return read-only Chrome PIDs bound to the automation profile when not app-owned."""
+        if self.is_session_owned():
+            return []
+        return find_external_chrome_processes_for_profile(self.profile_manager.profile_dir)
 
     def _cache_health(self, health: BrowserHealth) -> BrowserHealth:
         with self._health_lock:
             self._last_health = health
+            self._owned_active = health.active_context
         return health
 
     def _offline_health(self) -> BrowserHealth:
-        info = self.profile_manager.get_info()
+        info = self.profile_manager.get_info(owned_by_application=False)
         exe_path: str | None = None
         version: str | None = None
         err_msg: str | None = self._last_error
@@ -75,9 +99,13 @@ class BrowserManager:
         except Exception as exc:
             status = BrowserStatus.CHROME_NOT_FOUND
             err_msg = str(exc)
-        if status == BrowserStatus.DISCONNECTED and info.is_locked:
-            status = BrowserStatus.LOCKED
-            err_msg = info.lock_reason
+        if status == BrowserStatus.DISCONNECTED:
+            if info.lock_state == ProfileLockState.LOCKED_BY_EXTERNAL_PROCESS:
+                status = BrowserStatus.LOCKED
+                err_msg = info.lock_reason
+            elif info.lock_state == ProfileLockState.UNKNOWN:
+                status = BrowserStatus.ERROR
+                err_msg = info.lock_reason
         return BrowserHealth(
             status=status,
             browser_name="Google Chrome",
@@ -87,6 +115,8 @@ class BrowserManager:
             profile_path=info.profile_dir,
             verified_profile_path=None,
             active_context=False,
+            profile_locked=info.is_locked,
+            lock_state=info.lock_state,
             error_message=err_msg,
         )
 
@@ -106,6 +136,7 @@ class BrowserManager:
             cmd = self._commands.get()
             if cmd is None:
                 self._session.close()
+                self._set_owned_active(False)
                 break
             try:
                 cmd.result = cmd.fn()
@@ -124,37 +155,44 @@ class BrowserManager:
             raise cmd.error
         return cmd.result
 
+    def _launch_unlocked_session(self, *, timeout_ms: int) -> None:
+        """Single gated launch path enforcing isolation, external-lock check, and sandbox."""
+        self._session.close()
+        self._set_owned_active(False)
+        exe_path = self.detector.detect_executable()
+        profile_dir = self.profile_manager.ensure_profile_dir()
+        locked, lock_state, lock_reason = self.profile_manager.inspect_lock_state(
+            owned_by_application=False
+        )
+        if locked or lock_state in {
+            ProfileLockState.LOCKED_BY_EXTERNAL_PROCESS,
+            ProfileLockState.UNKNOWN,
+        }:
+            raise BrowserProfileLockError(
+                lock_reason or f"Automation browser profile is already locked: {profile_dir}"
+            )
+        self._session = self.launcher.launch(
+            executable_path=exe_path,
+            profile_dir=profile_dir,
+            headless=self.headless,
+            timeout_ms=timeout_ms,
+            chromium_sandbox=True,
+        )
+        self._set_owned_active(True)
+        self._last_error = None
+        logger.info(
+            "Launched sandboxed Google Chrome Stable (%s) with profile '%s' at %s",
+            self._session.browser_version or "unknown",
+            self.profile_manager.profile_name,
+            profile_dir,
+        )
+
     def launch(self, *, verify_via_version_page: bool = True) -> BrowserHealth:
-        """Ensure Chrome Stable is running with the configured persistent profile."""
+        """Ensure Chrome Stable is running with sandbox enabled and the isolated profile."""
 
         def _op() -> BrowserHealth:
-            if self._session.is_active:
-                return self._cache_health(
-                    self.health_checker.check(
-                        self._session, verify_via_version_page=verify_via_version_page
-                    )
-                )
-            self._session.close()
-            exe_path = self.detector.detect_executable()
-            profile_dir = self.profile_manager.ensure_profile_dir()
-            locked, lock_reason = self.profile_manager.check_lock()
-            if locked:
-                raise BrowserProfileLockError(
-                    lock_reason or f"Automation browser profile is already locked: {profile_dir}"
-                )
-            self._session = self.launcher.launch(
-                executable_path=exe_path,
-                profile_dir=profile_dir,
-                headless=self.headless,
-                timeout_ms=self.default_timeout_ms,
-            )
-            self._last_error = None
-            logger.info(
-                "Launched Google Chrome Stable (%s) with profile '%s' at %s",
-                self._session.browser_version or "unknown",
-                self.profile_manager.profile_name,
-                profile_dir,
-            )
+            if not self._session.is_active:
+                self._launch_unlocked_session(timeout_ms=self.default_timeout_ms)
             return self._cache_health(
                 self.health_checker.check(
                     self._session, verify_via_version_page=verify_via_version_page
@@ -164,9 +202,10 @@ class BrowserManager:
         try:
             return self._dispatch(_op, timeout=max(60.0, self.default_timeout_ms / 1000.0 + 30.0))
         except Exception as exc:
+            self._set_owned_active(False)
             self._last_error = str(exc)
             logger.error("Browser launch failed: %s", exc)
-            info = self.profile_manager.get_info()
+            info = self.profile_manager.get_info(owned_by_application=False)
             status = (
                 BrowserStatus.LOCKED
                 if isinstance(exc, BrowserProfileLockError)
@@ -184,10 +223,12 @@ class BrowserManager:
                     profile_path=info.profile_dir,
                     verified_profile_path=None,
                     active_context=False,
+                    profile_locked=info.is_locked,
+                    lock_state=info.lock_state,
                     error_message=str(exc),
                     remediation_hint=(
-                        "Ensure Google Chrome Stable is installed and no other Chrome window "
-                        "is holding the ObjectScraper automation profile."
+                        "Ensure Google Chrome Stable is installed and no external Chrome window "
+                        "is holding the ObjectScraper automation profile. Sandbox stays enabled."
                     ),
                 )
             )
@@ -222,14 +263,7 @@ class BrowserManager:
 
         def _op() -> PageFetchResult:
             if not self._session.is_active:
-                exe_path = self.detector.detect_executable()
-                profile_dir = self.profile_manager.ensure_profile_dir()
-                self._session = self.launcher.launch(
-                    executable_path=exe_path,
-                    profile_dir=profile_dir,
-                    headless=self.headless,
-                    timeout_ms=nav_timeout,
-                )
+                self._launch_unlocked_session(timeout_ms=nav_timeout)
             page = self._session.context.new_page()
             try:
                 response = page.goto(url, wait_until="domcontentloaded", timeout=nav_timeout)
@@ -259,10 +293,12 @@ class BrowserManager:
 
         def _op() -> None:
             self._session.close()
+            self._set_owned_active(False)
             logger.info("Closed ObjectScraper Chrome session.")
 
         if self._thread is not None and self._thread.is_alive():
             self._dispatch(_op, timeout=20.0)
+        self._set_owned_active(False)
         self._cache_health(self._offline_health())
 
     def shutdown(self) -> None:
@@ -270,6 +306,8 @@ class BrowserManager:
         with self._thread_lock:
             thread = self._thread
             if thread is None or not thread.is_alive():
+                self._set_owned_active(False)
                 return
             self._commands.put(None)
         thread.join(timeout=15.0)
+        self._set_owned_active(False)

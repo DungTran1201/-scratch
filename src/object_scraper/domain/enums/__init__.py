@@ -36,6 +36,13 @@ class BrowserStatus(StrEnum):
     CHROME_NOT_FOUND = "ChromeNotFound"
 
 
+class ProfileLockState(StrEnum):
+    AVAILABLE = "AVAILABLE"
+    OWNED_BY_APPLICATION = "OWNED_BY_APPLICATION"
+    LOCKED_BY_EXTERNAL_PROCESS = "LOCKED_BY_EXTERNAL_PROCESS"
+    UNKNOWN = "UNKNOWN"
+
+
 class ScrapingQualityStatus(StrEnum):
     COMPLETE = "complete"
     PARTIAL = "partial"

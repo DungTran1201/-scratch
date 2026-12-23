@@ -31,6 +31,12 @@ def health_to_schema(health: BrowserHealth) -> BrowserStatusResponse:
         verified_profile_path=health.verified_profile_path,
         session_mode=health.session_mode,
         active_context=health.active_context,
+        profile_locked=health.profile_locked,
+        lock_state=health.lock_state.value,
+        sandbox_enabled=health.sandbox_enabled,
+        has_no_sandbox_flag=health.has_no_sandbox_flag,
+        launch_args=list(health.launch_args),
+        last_verified_at=health.last_verified_at,
         error_message=health.error_message,
         remediation_hint=health.remediation_hint,
     )
@@ -92,8 +98,20 @@ def browser_diagnostics(
     detect = container.browser_service.detect_chrome()
     cfg = container.browser_service.get_config()
     health = container.browser_service.get_health(verify_via_version_page=False)
+    external_procs = container.browser_service.list_external_profile_processes()
+    sandbox_status = (
+        "Enabled"
+        if health.sandbox_enabled is True
+        else ("Disabled" if health.sandbox_enabled is False else "Unverified")
+    )
     return {
         "chrome_detection": detect,
         "profile_config": cfg,
-        "health": asdict(health) | {"status": health.status.value},
+        "external_profile_processes": external_procs,
+        "sandbox_status": sandbox_status,
+        "health": asdict(health)
+        | {
+            "status": health.status.value,
+            "lock_state": health.lock_state.value,
+        },
     }

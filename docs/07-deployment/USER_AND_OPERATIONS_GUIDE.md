@@ -22,13 +22,15 @@
 - `CHROME_EXECUTABLE_PATH=` (để trống để tự phát hiện Google Chrome Stable qua đường dẫn chuẩn/Registry).
 - `GOOGLE_CREDENTIALS_PATH=` (tùy chọn — bỏ trống nếu chưa dùng Google Sheets).
 
-## 3. Browser Profile Setup Guide (Isolated Google Chrome Stable)
+## 3. Browser Profile Setup Guide (Isolated Sandboxed Google Chrome Stable)
 1. Mở trang **Browser Settings** (`/pages/browser-settings.html`).
 2. Nhấn **Detect Chrome** & **Initialize Profile** để xác nhận executable và thư mục cô lập.
-3. Nhấn **Launch Chrome** — cửa sổ Google Chrome Stable thật sẽ mở ra.
-4. Nhấn **Verify Profile Path** để xác nhận Profile Path thực tế qua `chrome://version`.
-5. Nếu cần truy cập trang yêu cầu đăng nhập Google, hãy **đăng nhập thủ công một lần** trong cửa sổ Chrome automation này. **Không** nhập Google password vào Dashboard.
-6. Cookies và local storage được giữ persistent qua các lần khởi động lại. Ứng dụng **tuyệt đối không** đọc/sao chép/sửa profile Chrome cá nhân.
+3. Nhấn **Launch Chrome** — cửa sổ Google Chrome Stable thật sẽ mở ra với **Chromium Sandbox được bật** (`chromium_sandbox=True`, tuyệt đối cấm `--no-sandbox`).
+4. Nhấn **Verify Profile** để xác nhận Profile Path (`...\ObjectScraper\BrowserProfile\Default`) và `Sandbox Status: Enabled` từ `chrome://version`.
+5. Xác nhận **Profile Ownership** hiển thị `OWNED_BY_APPLICATION` (`External Lock Conflict: No`). Không xóa lock file thủ công khi Chrome đang mở.
+6. Nếu cần truy cập trang yêu cầu đăng nhập Google, hãy **đăng nhập thủ công một lần** trong cửa sổ Chrome automation này. **Không** nhập Google password vào Dashboard.
+7. Cookies và local storage được giữ persistent qua các lần khởi động lại. Ứng dụng **tuyệt đối không** đọc/sao chép/sửa profile Chrome cá nhân.
+8. **Nếu Google vẫn từ chối đăng nhập** (`"This browser or app may not be secure"`): Playwright automation vẫn để lộ `navigator.webdriver = true` và `--remote-debugging-pipe`. Khi chỉ cần đồng bộ **Google Sheets**, hãy dùng **Service Account** hoặc **Google OAuth 2.0 Desktop Application Flow** (mở trình duyệt hệ thống + callback localhost) thay vì đăng nhập Google trong Chrome automation.
 
 ## 4. Scraping & Product Catalog User Guide
 - **Scraping Manager** (`/pages/scraping.html`): dán 1 hoặc nhiều URL `http`/`https` (mỗi dòng 1 URL) → **Start Scraping Job**. Theo dõi realtime qua WebSocket `/ws/events` (tự động fallback REST polling 3s nếu WS mất kết nối), kiểm tra `Initial URL → Final URL`, **Cancel** (có confirmation modal), **Retry Transient** hoặc **Retry All Failed** (có confirmation modal). *(Không hiển thị nút Pause/Resume vì backend chưa triển khai checkpoint tạm dừng an toàn.)*
@@ -46,7 +48,9 @@
 | Vấn đề | Nguyên nhân | Cách khắc phục |
 | --- | --- | --- |
 | `ChromeNotFound` | Không thấy Chrome Stable | Cài Google Chrome Stable hoặc đặt `CHROME_EXECUTABLE_PATH` trong `.env`. |
-| `Locked` | Tiến trình Chrome khác đang giữ `BrowserProfile` | Đóng cửa sổ Chrome đang dùng profile automation rồi thử lại. |
+| `Locked` (`LOCKED_BY_EXTERNAL_PROCESS`) | Tiến trình Chrome bên ngoài đang giữ `BrowserProfile` | Đóng cửa sổ Chrome bên ngoài đang dùng profile automation rồi thử lại (app không xóa lock file hay kill Chrome). |
+| Cảnh báo `--no-sandbox` | Launch cũ không bật sandbox | Cập nhật code lên bản có `chromium_sandbox=True`; không dùng cờ tắt sandbox. |
+| Google Sign-in từ chối trình duyệt | Phát hiện Playwright automation mode (`navigator.webdriver`) dù đã bật sandbox | Kiểm tra thủ công sau khi bật sandbox; với Google Sheets API nên dùng Service Account hoặc OAuth 2.0 Desktop Flow trên trình duyệt hệ thống. |
 | URL bị từ chối (`400`) | SSRF / scheme không hợp lệ | Chỉ nhập URL `http`/`https` công khai. |
 | `BLOCKED` / CAPTCHA | Website bật xác thực bot / HTTP `403` | Dừng thu thập hoặc xử lý thủ công; không cố vượt CAPTCHA. |
 | Google Sheets HTTP `403` | Chưa share spreadsheet cho email Service Account | Share quyền Editor đúng email Service Account. |

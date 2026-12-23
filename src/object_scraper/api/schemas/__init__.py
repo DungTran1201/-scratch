@@ -34,6 +34,7 @@ class BrowserConfigResponse(BaseModel):
     profile_path: str
     profile_exists: bool
     profile_locked: bool
+    lock_state: str = "AVAILABLE"
     lock_reason: str | None = None
     session_mode: str
     headless: bool
@@ -51,6 +52,7 @@ class ProfileInitResponse(BaseModel):
     profile_name: str
     profile_path: str
     is_locked: bool
+    lock_state: str = "AVAILABLE"
     lock_reason: str | None = None
 
 
@@ -64,6 +66,12 @@ class BrowserStatusResponse(BaseModel):
     verified_profile_path: str | None = None
     session_mode: str
     active_context: bool
+    profile_locked: bool = False
+    lock_state: str = "UNKNOWN"
+    sandbox_enabled: bool | None = None
+    has_no_sandbox_flag: bool | None = None
+    launch_args: list[str] = Field(default_factory=list)
+    last_verified_at: str | None = None
     error_message: str | None = None
     remediation_hint: str | None = None
 

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import contextlib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 
@@ -17,6 +17,10 @@ class BrowserSession:
     browser_version: str | None = None
     profile_path: str | None = None
     verified_profile_path: str | None = None
+    sandbox_enabled: bool = True
+    launch_args: list[str] = field(default_factory=list)
+    has_no_sandbox_flag: bool | None = None
+    last_verified_at: str | None = None
 
     @property
     def is_active(self) -> bool:
@@ -36,6 +40,9 @@ class BrowserSession:
         self.context = None
         self.playwright = None
         self.verified_profile_path = None
+        self.launch_args = []
+        self.has_no_sandbox_flag = None
+        self.last_verified_at = None
         if ctx is not None:
             with contextlib.suppress(Exception):
                 ctx.close()

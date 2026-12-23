@@ -17,7 +17,7 @@
         <main class="content">
           <section class="card">
             <div class="card-header">
-              <h2 class="card-title">Google Chrome Stable & Isolated Profile</h2>
+              <h2 class="card-title">Google Chrome Stable, Sandbox & Profile Ownership</h2>
               <span id="browser-status-badge"></span>
             </div>
             <div id="browser-kv-slot" class="muted">Loading browser configuration...</div>
@@ -26,19 +26,24 @@
               <button class="btn" id="detect-chrome-btn" type="button">Detect Chrome</button>
               <button class="btn" id="init-profile-btn" type="button">Initialize Profile</button>
               <button class="btn btn-primary" id="launch-chrome-btn" type="button">Launch Chrome</button>
-              <button class="btn" id="verify-profile-btn" type="button">Verify Profile Path</button>
-              <button class="btn" id="diagnostics-btn" type="button">Open Browser Diagnostics</button>
-              <button class="btn btn-danger" id="close-chrome-btn" type="button">Close Browser</button>
+              <button class="btn" id="verify-profile-btn" type="button">Verify Profile</button>
+              <button class="btn" id="diagnostics-btn" type="button">Refresh Diagnostics</button>
+              <button class="btn btn-danger" id="close-chrome-btn" type="button">Close Chrome</button>
             </div>
+          </section>
+
+          <section class="card">
+            <h2 class="card-title" style="margin-bottom:10px;">Safe Launch Arguments (Sanitized)</h2>
+            <pre id="launch-args-box" class="code-box">Launch and verify Chrome to inspect active command-line flags.</pre>
           </section>
 
           <section class="card">
             <h2 class="card-title" style="margin-bottom:10px;">First-Time Manual Google Login Guide</h2>
             <ol style="margin:0; padding-left:20px; line-height:1.65;">
-              <li>Click <strong>Launch Chrome</strong> to open the real Google Chrome Stable window using the isolated automation profile.</li>
+              <li>Click <strong>Launch Chrome</strong> to open real Google Chrome Stable with <strong>Chromium Sandbox enabled</strong> (<code>--no-sandbox</code> is strictly forbidden).</li>
+              <li>Confirm <strong>Sandbox Status</strong> shows <code>Enabled</code> and <strong>Profile Ownership</strong> shows <code>OWNED_BY_APPLICATION</code> (external conflict: <code>No</code>).</li>
               <li>If a target site requires Google login, sign in <strong>manually</strong> inside that Chrome window — never enter your password in this dashboard.</li>
-              <li>The profile stays persistent across restarts under the configured User Data Directory without touching your personal Chrome profiles.</li>
-              <li>Click <strong>Verify Profile Path</strong> to confirm the active path via <code>chrome://version</code>.</li>
+              <li>If Google still rejects automated browser sign-in, use <strong>Google OAuth 2.0 Desktop Flow</strong> (system browser + localhost callback) for Google Sheets API rather than signing in inside automation Chrome.</li>
             </ol>
           </section>
 

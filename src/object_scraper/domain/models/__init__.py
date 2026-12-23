@@ -5,7 +5,11 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from object_scraper.domain.enums import BrowserStatus, ScrapingQualityStatus
+from object_scraper.domain.enums import (
+    BrowserStatus,
+    ProfileLockState,
+    ScrapingQualityStatus,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -72,6 +76,7 @@ class BrowserProfileInfo:
     profile_dir: str
     exists: bool
     is_locked: bool
+    lock_state: ProfileLockState = ProfileLockState.AVAILABLE
     lock_reason: str | None = None
 
 
@@ -86,6 +91,12 @@ class BrowserHealth:
     verified_profile_path: str | None
     session_mode: str = "Persistent"
     active_context: bool = False
+    profile_locked: bool = False
+    lock_state: ProfileLockState = ProfileLockState.UNKNOWN
+    sandbox_enabled: bool | None = None
+    has_no_sandbox_flag: bool | None = None
+    launch_args: list[str] = field(default_factory=list)
+    last_verified_at: str | None = None
     error_message: str | None = None
     remediation_hint: str | None = None
 

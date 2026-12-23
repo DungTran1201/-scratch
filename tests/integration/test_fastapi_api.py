@@ -91,8 +91,16 @@ def test_fastapi_endpoints_openapi_static_and_websocket(tmp_path: Path) -> None:
         assert b_cfg.status_code == 200
         assert "profile_path" in b_cfg.json()
         assert client.post("/api/v1/browser/detect").status_code == 200
-        assert client.post("/api/v1/browser/initialize").json()["initialized"] is True
-        assert "health" in client.post("/api/v1/browser/diagnostics").json()
+        init_res = client.post("/api/v1/browser/initialize").json()
+        assert init_res["initialized"] is True
+        assert init_res["lock_state"] == "AVAILABLE"
+        diag = client.post("/api/v1/browser/diagnostics").json()
+        assert "health" in diag
+        assert "sandbox_status" in diag
+        assert "external_profile_processes" in diag
+        assert diag["profile_config"]["lock_state"] == "AVAILABLE"
+        assert diag["health"]["lock_state"] == "AVAILABLE"
+        assert diag["health"]["profile_locked"] is False
 
         # 4. SSRF & invalid URL rejection (HTTP 400)
         bad = client.post(
